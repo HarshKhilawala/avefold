@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>Personal Profile</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f4f6fb;
+      --card: #ffffff;
+      --text: #182033;
+      --muted: #68738a;
+      --accent: #6658e8;
+      --accent-soft: #eeecff;
+      --border: #e8eaf1;
+      --shadow: 0 24px 60px rgba(29, 38, 68, 0.12);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page: #10131d;
+      --card: #1a1f2c;
+      --text: #f3f5fb;
+      --muted: #a2abc0;
+      --accent: #a99eff;
+      --accent-soft: #302b4d;
+      --border: #2b3242;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background: var(--page);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .profile-card {
+      width: min(100%, 410px);
+      position: relative;
+      padding: 38px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+    .profile-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 7px;
+      background: linear-gradient(90deg, var(--accent), #45c3bd);
+    }
+    .theme-toggle {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .theme-toggle:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .theme-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .avatar {
+      width: 82px;
+      height: 82px;
+      margin: 28px 0 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -1px;
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(29px, 7vw, 36px); letter-spacing: -0.05em; }
+    .role { margin: 9px 0 0; color: var(--muted); font-size: 16px; }
+    .divider { height: 1px; margin: 28px 0 24px; background: var(--border); }
+    h2 { margin: 0 0 15px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .skills { display: flex; flex-wrap: wrap; gap: 9px; }
+    .skill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--page);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .skill-name { min-width: 1ch; outline: none; }
+    .remove-skill {
+      display: grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .remove-skill:hover { background: var(--accent-soft); color: var(--accent); }
+    .remove-skill:focus-visible, .add-skill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .skill-controls { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+    .add-skill {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .add-skill:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .add-skill:disabled { opacity: 0.5; cursor: not-allowed; }
+    .skill-count { color: var(--muted); font-size: 12px; }
+    [contenteditable="true"] { cursor: text; }
+    [contenteditable="true"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 3px;
+    }
+    @media (max-width: 420px) { .profile-card { padding: 30px 25px; } .theme-toggle { top: 20px; right: 18px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="profile-card" aria-labelledby="profile-name">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+      <span id="theme-icon" aria-hidden="true">🌙</span>
+      <span id="theme-label">Dark mode</span>
+    </button>
+    <div class="avatar" id="avatar" aria-hidden="true">YN</div>
+    <p class="eyebrow">Personal profile</p>
+    <h1 id="profile-name" contenteditable="true" role="textbox" aria-label="Edit your name" spellcheck="false">Your Name</h1>
+    <p class="role" contenteditable="true" role="textbox" aria-label="Edit your role" spellcheck="false">Your Role Goes Here</p>
+    <div class="divider"></div>
+    <h2>Technical skills</h2>
+    <div class="skills" id="skills" aria-label="Technical skills">
+      <span class="skill"><span class="skill-name" contenteditable="true" role="textbox" aria-label="Edit skill" spellcheck="false">Skill One</span><button class="remove-skill" type="button" aria-label="Remove skill">×</button></span>
+      <span class="skill"><span class="skill-name" contenteditable="true" role="textbox" aria-label="Edit skill" spellcheck="false">Skill Two</span><button class="remove-skill" type="button" aria-label="Remove skill">×</button></span>
+      <span class="skill"><span class="skill-name" contenteditable="true" role="textbox" aria-label="Edit skill" spellcheck="false">Skill Three</span><button class="remove-skill" type="button" aria-label="Remove skill">×</button></span>
+    </div>
+    <div class="skill-controls">
+      <button class="add-skill" id="add-skill" type="button">+ Add skill</button>
+      <span class="skill-count" id="skill-count" aria-live="polite">3 of 3 skills</span>
+    </div>
+  </main>
+  <script>
+    const toggle = document.getElementById('theme-toggle');
+    const label = document.getElementById('theme-label');
+    const icon = document.getElementById('theme-icon');
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    const nameField = document.getElementById('profile-name');
+    const avatar = document.getElementById('avatar');
+    const skills = document.getElementById('skills');
+    const addSkillButton = document.getElementById('add-skill');
+    const skillCount = document.getElementById('skill-count');
+
+    function updateSkillControls() {
+      const count = skills.querySelectorAll('.skill').length;
+      addSkillButton.disabled = count >= 3;
+      skillCount.textContent = `${count} of 3 skills`;
+    }
+
+    function createSkill() {
+      const chip = document.createElement('span');
+      chip.className = 'skill';
+      const name = document.createElement('span');
+      name.className = 'skill-name';
+      name.contentEditable = 'true';
+      name.setAttribute('role', 'textbox');
+      name.setAttribute('aria-label', 'Edit skill');
+      name.spellcheck = false;
+      name.textContent = 'New Skill';
+      const remove = document.createElement('button');
+      remove.className = 'remove-skill';
+      remove.type = 'button';
+      remove.setAttribute('aria-label', 'Remove skill');
+      remove.textContent = '×';
+      chip.append(name, remove);
+      skills.append(chip);
+      updateSkillControls();
+      name.focus();
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+
+    skills.addEventListener('click', event => {
+      if (event.target.closest('.remove-skill')) {
+        event.target.closest('.skill').remove();
+        updateSkillControls();
+      }
+    });
+    addSkillButton.addEventListener('click', createSkill);
+    updateSkillControls();
+
+    nameField.addEventListener('input', () => {
+      const initials = nameField.textContent.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('');
+      avatar.textContent = initials.toUpperCase() || 'YN';
+    });
+
+    toggle.addEventListener('click', () => {
+      const isDark = document.documentElement.dataset.theme !== 'dark';
+      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      label.textContent = isDark ? 'Light mode' : 'Dark mode';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      toggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+      toggle.setAttribute('aria-pressed', String(isDark));
+      metaTheme.content = isDark ? '#10131d' : '#f4f6fb';
+    });
+  </script>
+</body>
+</html>
